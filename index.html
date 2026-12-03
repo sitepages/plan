@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Airbnbs Floripa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel, a couple choosing where to stay
+   IDEA a rental catalogue: one card per place, photos first, the facts that decide below
+   PICTURE each card's photo strip; a compare tray that lines up the chosen ones
+   COLOUR sea teal, sand surface, coral for the price and the picks
+   TYPE Outfit display + Inter text
+   LAYOUT controls bar, grid of cards (3 / 2 / 1 columns), compare table at the foot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a1c);--ink:light-dark(#10282b,#e6f2f1);--soft:light-dark(#4a6366,#a9c2c2);--sea:light-dark(#0e7c7b,#2fb3ad);--sea2:light-dark(#d6f0ee,#12393b);--sand:light-dark(#fbf3e4,#1a2a2b);--coral:light-dark(#e2492c,#ff7a5f);--rule:light-dark(#dfe7e6,#244244);--ok:light-dark(#0f7a3d,#4fd18a);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.5vw,46px);max-width:18ch}
+h2{font-size:clamp(22px,3vw,30px)}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea2)}
+header p{max-width:66ch;margin:12px 0 0}
+.note{color:var(--soft);font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.sel{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+select{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.count{margin-left:auto;font-size:14px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.card{border:1px solid var(--rule);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.card.pick{outline:3px solid var(--coral)}
+.photos{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:var(--sand);position:relative;scrollbar-width:none;-ms-overflow-style:none}
+.photos::-webkit-scrollbar{display:none}
+.photos img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.photos .miss{flex:0 0 100%;display:grid;place-items:center;color:var(--soft);font-size:14px;padding:16px;text-align:center}
+.pwrap{position:relative}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#10282b;font-size:18px;cursor:pointer}
+.nav.l{left:8px}.nav.r{right:8px}
+.tag{position:absolute;left:10px;top:10px;background:var(--coral);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.rank{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:4px 10px;border-radius:999px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.top h3{font-size:19px}
+.area{color:var(--soft);font-size:14px;margin-top:2px}
+.price{text-align:right;white-space:nowrap}
+.price b{display:block;font:700 22px/1.1 Outfit,sans-serif;color:var(--coral)}
+.price span{font-size:13px;color:var(--soft)}
+.price s{font-size:13px;color:var(--soft)}
+.stars{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--sand)}
+.chip.y::before{content:"✓ ";color:var(--ok);font-weight:700}
+.chip.n::before{content:"✕ ";color:var(--no);font-weight:700}
+.chip.q::before{content:"? ";color:var(--soft);font-weight:700}
+dl{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;font-size:14px}
+dt{color:var(--soft)}dd{margin:0}
+.fit{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--sea2)}
+.warn{font-size:14px;color:var(--no)}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--sea);color:var(--sea);background:transparent;font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.on{background:var(--sea);color:#fff}
+.btn:focus-visible,.nav:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.photos a{flex:0 0 100%;height:100%;scroll-snap-align:start;display:block;cursor:zoom-in}
+.photos a img{flex:none}
+.links{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.links a{color:var(--sea)}
+#lb{position:fixed;inset:0;z-index:20;background:rgba(5,15,16,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:8px}
+#lb .cap{color:#e6f2f1;font-size:15px;margin:12px 0 4px;text-align:center}
+#lb .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#lb button,#lb a{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #e6f2f1;background:transparent;color:#e6f2f1;font:600 15px Inter,sans-serif;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+#lb .x{position:absolute;top:12px;right:12px}
+.op{border-radius:12px;padding:12px 14px;font-size:14px;border-left:5px solid var(--rule);background:var(--sand)}
+.op b{display:block;font-family:Outfit,sans-serif;font-size:15px;margin-bottom:4px}
+.op.v-top{border-color:var(--coral)}.op.v-boa{border-color:var(--sea)}.op.v-caso{border-color:#c9a227}.op.v-nao{border-color:var(--no)}
+.opb{position:absolute;left:10px;bottom:10px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;color:#fff;background:rgba(0,0,0,.65)}
+.opb.v-top{background:var(--coral)}.opb.v-boa{background:#0e7c7b}.opb.v-caso{background:#9a7a12}.opb.v-nao{background:#8a2a22}
+.ctx{font-size:14px;padding:10px 12px;border-radius:10px;border:1px dashed var(--sea)}
+.ctx b{display:block;font-family:Outfit,sans-serif;font-size:15px;margin-bottom:2px}
+#cmp{background:var(--sand)}
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+thead th{background:var(--sea2);font-family:Outfit,sans-serif;font-size:16px}
+tbody th{color:var(--soft);font-weight:600;width:9em}
+td img{width:100%;max-width:220px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.empty{color:var(--soft)}
+@media(max-width:600px){.count{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Onde ficar em Floripa: 50 opções lado a lado</h1>
+<p>Preço total de 4 noites (21 a 25/01/2027) para 2 pessoas, com taxas, consultado no Airbnb em 02/12/2026. Escolha o <b>Roteiro base</b>: a ordem, o veredito de cada card e os tempos de carro mudam conforme o roteiro. O cálculo junta localização com avaliações, ar-condicionado, vaga, cozinha e preço por noite. Os de borda coral são os recomendados para o roteiro escolhido. Toque numa foto para ampliar (ou em "abrir" para o link original). Toque em <b>Comparar</b> em até 4 cards para ver uma tabela lado a lado no fim da página.</p>
+<p class="note">Fotos carregadas direto do Airbnb: se alguma não aparecer, o botão "Ver no Airbnb" abre o anúncio.</p>
+</div></header>
+
+<div class="bar"><div class="wrap">
+<label class="sel" for="ctx">Roteiro base
+<select id="ctx"><option value="gcr">Gov. Celso Ramos (original)</option><option value="floripa">Floripa (ilha)</option><option value="norte">Litoral norte (Penha/BC)</option><option value="sul">Sul (Rosa/Garopaba)</option><option value="serra">Serra + praia</option></select></label>
+<label class="sel" for="sort">Ordenar
+<select id="sort"><option value="fit">Encaixe no roteiro escolhido</option><option value="price">Menor preço por noite</option><option value="rating">Melhor nota</option><option value="reviews">Mais avaliações</option></select></label>
+<label class="sel" for="zone">Região
+<select id="zone"><option value="">Todas</option></select></label>
+<label class="sel" for="op">Veredito
+<select id="op"><option value="">Todas</option><option value="top">Recomendo</option><option value="boa">Boa opção</option><option value="caso">Só em casos específicos</option><option value="nao">Não recomendo</option></select></label>
+<label class="sel" for="car">Carro
+<select id="car"><option value="">Tanto faz</option><option value="1">Só com vaga</option></select></label>
+<span class="count" id="count"></span>
+</div></div>
+
+<main class="band"><div class="wrap"><div class="grid" id="grid"></div></div></main>
+
+<section class="band" id="bases"><div class="wrap">
+<h2>Bases fora de mão x ideia original</h2>
+<p class="note">Tempo de carro aproximado, sem trânsito pesado, a partir de cada base. Ideia original: base no litoral entre Floripa e Bombinhas, com praia todo dia.</p>
+<div class="tw"><table>
+<thead><tr><th>Base</th><th>Praia</th><th>Golfinhos (Calheiros)</th><th>Bombinhas</th><th>Floripa</th><th>Volta p/ Curitiba</th><th>Combina com</th></tr></thead>
+<tbody>
+<tr><th scope="row">Gov. Celso Ramos (original)</th><td>5–10 min</td><td>~10 min</td><td>~50 min</td><td>~1h</td><td>~3h30</td><td>O roteiro como está</td></tr>
+<tr><th scope="row">Floripa (Barra/Sambaqui)</th><td>a pé</td><td>~1h–1h20</td><td>~1h15–2h</td><td>—</td><td>~4h</td><td>Ilha: Lagoa, Campeche, norte</td></tr>
+<tr><th scope="row">Penha</th><td>a pé</td><td>~1h20</td><td>~50 min</td><td>~1h40</td><td>~2h30</td><td>BC, Bombinhas, Beto Carrero</td></tr>
+<tr><th scope="row">Ilhota (Cabana Fluir)</th><td>~40 min</td><td>~1h10</td><td>~1h</td><td>~1h30</td><td>~3h</td><td>Refúgio rural perto da BR-101</td></tr>
+<tr><th scope="row">Massaranduba</th><td>~1h20</td><td>~2h</td><td>~1h50</td><td>~2h40</td><td>~2h15</td><td>1 noite no caminho</td></tr>
+<tr><th scope="row">Imbituba / Imaruí</th><td>a pé / ~35 min</td><td>~1h45–2h</td><td>~2h15–2h30</td><td>~1h15–1h30</td><td>~5h</td><td>Praia do Rosa, Garopaba, Guarda do Embaú</td></tr>
+<tr><th scope="row">Alfredo Wagner / Anitápolis (serra)</th><td>~1h45–2h</td><td>~2h15</td><td>~2h45</td><td>~1h45</td><td>~5h</td><td>Serra, cachoeiras, Soldados Sebold</td></tr>
+</tbody></table></div>
+<p class="note">Imbituba, Imaruí e a serra ficam ao sul ou a oeste de Floripa: a volta para Curitiba fica ~1h30 mais longa. Uma ideia que funciona é dividir a base: 2 noites na serra ou no sul e 3 no litoral.</p>
+</div></section>
+
+<section class="band" id="cmp"><div class="wrap">
+<h2>Comparação lado a lado</h2>
+<p class="note" id="cmpnote">Escolha até 4 opções com o botão Comparar.</p>
+<div id="cmpwrap"></div>
+</div></section>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Fotos ampliadas"><button class="x" id="lbx">Fechar ✕</button><img id="lbimg" alt="" referrerpolicy="no-referrer"><div class="cap" id="lbcap"></div><div class="row"><button id="lbp">‹ Anterior</button><a id="lbo" target="_blank" rel="noopener">Abrir original</a><button id="lbn">Próxima ›</button></div></div>
+<footer class="band"><div class="wrap note">Dados dos anúncios e preços: Airbnb, consultados em 02/12/2026. Preços com desconto podem mudar; confirmem no anúncio antes de reservar.</div></footer>
+
+<script>
+{
+const P='https://a0.muscache.com/im/pictures/';
+const D=[
+{id:'1575296101413209253',n:'Studio Lacus, vista Lagoa',z:'Leste',a:'Barra da Lagoa',p:2309,o:3696,r:4.83,v:36,sh:1,fit:1,pick:1,tag:'Favorito do grupo',
+beach:'Praia Mole a 700 m (~15 min a pé)',car:'Vaga privativa',carOk:1,ac:'y',kit:'y',kitT:'Cozinha',view:'Vista da Lagoa',
+fitT:'Ótimo para o lado leste da ilha (Lagoa, Joaquina, Mole). Bombinhas fica a ~2h.',warn:'Check-out às 10h; check-in digital com selfie e documento.',
+img:['prohost-api/Hosting-1575296101413209253/original/5c62fa81-8b68-471e-a39c-f3c9d150818e.jpeg','prohost-api/Hosting-1575296101413209253/original/1389c50c-8508-4fab-939b-fa8d8c65ed39.jpeg','prohost-api/Hosting-1575296101413209253/original/2ab40509-c995-4763-9956-719319b250e0.jpeg','prohost-api/Hosting-1575296101413209253/original/66101753-4fbe-4d9b-aa61-49b84ddd9891.jpeg']},
+{id:'1229877547150332179',n:'Suíte em Sambaqui (piscina)',z:'Norte',a:'Sambaqui',p:3251,o:3789,r:4.94,v:94,sh:1,fit:7,tag:'Melhor localização',
+beach:'Praia de Sambaqui ~5 min a pé',car:'Grátis, na frente',carOk:1,ac:'y',kit:'q',kitT:'Básica (sem forno)',view:'Vista mar, piscina de borda infinita',
+fitT:'Perto de Santo Antônio de Lisboa, das escunas dos golfinhos e da saída para Bombinhas (~1h15).',warn:'A mais cara da lista.',
+img:['prohost-api/Hosting-1229877547150332179/original/7e21ce00-84d5-45f5-8c99-ed4311fa3b06.jpeg','prohost-api/Hosting-1229877547150332179/original/fcaaf27c-7480-4ab4-825f-8112482db936.jpeg','prohost-api/Hosting-1229877547150332179/original/60d66aee-3b41-4951-87fe-4887839e0389.jpeg','prohost-api/Hosting-1229877547150332179/original/c9d3c68b-eeab-48fc-bca1-ba59e84f44b2.jpeg']},
+{id:'53795887',n:'Refúgio para casal à beira da Lagoa',z:'Lagoa',a:'Lagoa da Conceição',p:2665,r:4.97,v:110,sh:1,fit:9,tag:'Nota mais consistente',
+beach:'Acesso compartilhado à Lagoa',car:'Garagem coberta',carOk:1,ac:'y',kit:'q',kitT:'Mini-cozinha + churrasqueira',view:'Lagoa e montanhas',
+fitT:'Bem no meio da ilha: leste, norte e sul a 20–50 min.',warn:'Bairro exato só aparece após reservar.',
+img:['hosting/Hosting-53795887/original/cde18414-134d-49c2-958e-30108f0a62d4.jpeg','hosting/Hosting-53795887/original/3cfb112e-2904-430a-92b3-db821f7395a5.jpeg','miso/Hosting-53795887/original/ffdc9cb8-a43c-4dcc-bab1-c16572e4c130.jpeg','miso/Hosting-53795887/original/918826eb-e034-4cce-8169-6df1239ff79b.jpeg']},
+{id:'1010968658655151955',n:'Paraíso a 60 m da areia',z:'Não informada',a:'Região só após reservar',p:2883,r:4.95,v:43,sh:1,fit:16,
+beach:'~60 m da praia',car:'Garagem (1 vaga)',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Vista mar, varanda; cabe 4',
+fitT:'Depende da região: vale perguntar ao anfitrião antes de reservar.',warn:'Ar-condicionado não mencionado. Cancelamento grátis até 22/12.',
+img:['miso/Hosting-1010968658655151955/original/937e6842-15f8-4c8c-b2e7-b0766ad77d0e.jpeg','miso/Hosting-1010968658655151955/original/d76eac53-43c2-4d00-a579-00441c8f0939.jpeg','miso/Hosting-1010968658655151955/original/d72a08a6-c8b0-4f65-938a-6294127a6536.jpeg','miso/Hosting-1010968658655151955/original/97393a31-43c5-4a38-ad1a-3c0dacc03fb8.jpeg']},
+{id:'1158612721545585625',n:'Estúdio king perto da Beira-Mar',z:'Centro',a:'Centro',p:1633,o:1889,r:4.81,v:654,sh:0,fit:18,tag:'Mais testado',
+beach:'Não é praia de banho',car:'Garagem grátis (estreita)',carOk:1,ac:'y',kit:'q',kitT:'Básica',view:'Cama king',
+fitT:'Central para as pontes e a BR-101, mas todo dia tem deslocamento até a praia.',warn:'Garagem aperta carro maior que um EcoSport.',
+img:['prohost-api/Hosting-1158612721545585625/original/afef37ed-cca6-4fa1-93cd-1fe52a21906c.jpeg','prohost-api/Hosting-1158612721545585625/original/47ccac14-7ffd-46b9-9a5e-a8bf23a8f812.jpeg','prohost-api/Hosting-1158612721545585625/original/ca025cbb-47c4-498b-bf88-824fb06ba1cf.jpeg','prohost-api/Hosting-1158612721545585625/original/3fdded55-ce67-43c9-a16f-1c526d2463b7.jpeg']},
+{id:'1613200629946907482',n:'Studio Aura, vista panorâmica',z:'Centro',a:'Centro',p:2000,r:5.0,v:4,sh:1,fit:23,
+beach:'Não é praia de banho',car:'1 vaga de garagem',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vista mar e baía, sacada',
+fitT:'Central para as pontes e a BR-101; todo dia tem deslocamento.',warn:'Só 4 avaliações.',
+img:['hosting/Hosting-1613200629946907482/original/5113b351-323e-4cd6-b078-2a28d5500d67.png','hosting/Hosting-1613200629946907482/original/99b234c8-796e-4bf6-9314-2d5283be9dda.jpeg','hosting/Hosting-1613200629946907482/original/f0d2c921-1233-4411-94d4-fdf4e9d7e77d.jpeg','hosting/Hosting-1613200629946907482/original/7b0b4818-f2b0-4c43-b3d7-61153e88b71c.jpeg']},
+{id:'1788043179093513042',n:'Studio com vista e piscina',z:'Continente',a:'Kobrasol, São José',p:1550,r:5.0,v:4,sh:1,fit:25,
+beach:'Não é praia de banho',car:'Garagem grátis',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Piscina; cabe 4',
+fitT:'O mais perto da BR-101 (Bombinhas ~1h), mas fora da ilha.',warn:'Só 4 avaliações; confirmar ar-condicionado.',
+img:['hosting/Hosting-1788043179093513042/original/41282f0e-3e66-4b45-ab5b-cf07bf717efe.png','hosting/Hosting-1788043179093513042/original/c5bb0646-d709-4510-9b81-24680c11c055.png','hosting/Hosting-1788043179093513042/original/1996865d-20be-40b5-a7f3-8d49c3587454.png','hosting/Hosting-1788043179093513042/original/f70f9118-2ab3-46f9-b0dd-2c3867f23d39.png']},
+{id:'1547727636805334979',n:'Casa do lago',z:'Sul',a:'Campeche',p:1950,r:5.0,v:16,sh:1,fit:30,
+beach:'1,5 km (~15 min a pé por trilha)',car:'Grátis no local',carOk:1,ac:'n',kit:'y',kitT:'Cozinha',view:'Piscina compartilhada',
+fitT:'Bom para a Ilha do Campeche e o sul; longe de Bombinhas e do norte.',warn:'Sem ar-condicionado visível; 3 cachorras soltas no terreno.',
+img:['hosting/Hosting-1547727636805334979/original/8ede9219-e160-4326-956d-fc15a9cec342.jpeg','hosting/Hosting-1547727636805334979/original/fac8c035-8db6-4680-b309-541c7266774f.jpeg','hosting/Hosting-1547727636805334979/original/b1714ebe-acc2-4775-a63b-decd3a94db9d.jpeg','hosting/Hosting-1547727636805334979/original/577311d0-44b2-4ef0-b6d4-e1d281759cc9.jpeg']},
+{id:'1585100444996022724',n:'Contêiner charmoso perto do Campeche',z:'Sul',a:'Ribeirão Norte',p:1380,r:5.0,v:5,sh:0,fit:32,
+beach:'De carro: Morro das Pedras 8 min, Campeche 12 min',car:'2 vagas no terreno',carOk:1,ac:'y',kit:'y',kitT:'Cozinha + airfryer',view:'Wi-Fi 800 MB',
+fitT:'Bom para o sul; longe de Bombinhas e do norte.',warn:'Só 5 avaliações; praia só de carro.',
+img:['hosting/Hosting-1585100444996022724/original/a27bb19d-c160-48c9-a64f-031c03541fb4.png','hosting/Hosting-1585100444996022724/original/3304ab47-de1b-41fa-aec9-93f41ed71c60.png','hosting/Hosting-1585100444996022724/original/ee34dc76-861e-414b-ab82-587b5c0d9700.jpeg','hosting/Hosting-1585100444996022724/original/c060ac29-7070-4acb-976c-b17514b678fa.jpeg']},
+{id:'1521232573152592100',n:'Casa do Vale2, Rio Tavares',z:'Sul',a:'Rio Tavares',p:2506,r:4.75,v:12,sh:0,fit:33,
+beach:'Praia do Rio Tavares ~15 min a pé; Campeche 4 km',car:'Garagem com portão',carOk:1,ac:'y',kit:'y',kitT:'Cozinha',view:'2 banheiros; cabe 4',
+fitT:'Perto do Campeche e da Lagoa.',warn:'Pedreira no bairro faz barulho em dias úteis.',
+img:['hosting/Hosting-1521232573152592100/original/e2da85b4-9341-498e-995e-f138327f6369.jpeg','hosting/Hosting-1521232573152592100/original/f905c39f-5369-45e7-8caa-7fdbeed67842.jpeg','hosting/Hosting-1521232573152592100/original/dfce1bd9-a3b6-48ee-8078-ab6960f8fbe6.jpeg','hosting/Hosting-1521232573152592100/original/6bd1a532-c1fd-40e1-8012-39fd6661157a.jpeg']},
+{id:'1515424325494804358',n:'Estúdio no Viva Trindade',z:'Centro',a:'Trindade',p:1359,o:1741,extra:200,r:5.0,v:16,sh:1,fit:35,
+beach:'Não é praia',car:'Pago: R$ 50 por dia',carOk:1,ac:'y',kit:'y',kitT:'Cozinha',view:'Moderno',
+fitT:'Entre o Centro e a Lagoa; não é praia.',warn:'Estacionamento soma ~R$ 200 nas 4 noites.',
+img:['hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTUxNTQyNDMyNTQ5NDgwNDM1OA==/original/3429beda-0f27-4162-ae70-718b422eaa9b.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTUxNTQyNDMyNTQ5NDgwNDM1OA==/original/862a9a86-36c2-4621-8091-4bb7cfc1fee1.jpeg','hosting/Hosting-1515424325494804358/original/3a9c74c9-77ec-4901-8887-b873cc200a2a.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTUxNTQyNDMyNTQ5NDgwNDM1OA==/original/7996eebc-1924-4ef7-8ff0-976e029ce632.jpeg']},
+{id:'860002193664266504',n:'Cabana rústica na natureza',z:'Lagoa',a:'Lagoa da Conceição',p:1802,r:4.95,v:79,sh:1,fit:36,tag:'"Legall" no grupo',
+beach:'Joaquina e Mole perto',car:'Na rua; ~90 m de escadaria',carOk:0,ac:'n',kit:'y',kitT:'Cozinha',view:'Mata e riacho',
+fitT:'Boa localização, mas a escadaria pesa com mala e calor.',warn:'Sem ar-condicionado em janeiro; Wi-Fi fraco (47 Mbps).',
+img:['hosting/Hosting-860002193664266504/original/2505cbac-7d70-487d-acb6-1988bd9790b9.jpeg','hosting/Hosting-860002193664266504/original/497e8fd4-38a0-411a-9bfa-2e06563dd90b.jpeg','miso/Hosting-860002193664266504/original/36adc4ce-d90d-4edf-96a4-b1ee76b0458b.jpeg','miso/Hosting-860002193664266504/original/736a3096-f80d-4d56-a849-9100699036ef.jpeg']},
+{id:'1677064102669879764',n:'Apartamento decorado no Centro',z:'Centro',a:'Centro (perto da Praça XV)',p:1550,r:5.0,v:7,sh:0,fit:46,
+beach:'Não é praia',car:'Sem vaga (estacionamento pago perto)',carOk:0,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Ar na sala e no quarto',
+fitT:'Central, mas sem garagem para o carro alugado.',warn:'Somar o custo de estacionamento.',
+img:['hosting/Hosting-1677064102669879764/original/6fcf2d9b-1d9a-4f27-bea3-0e38d0e8a664.jpeg','airflow/Hosting-1677064102669879764/original/087738f4-c8fc-4ba9-ab9c-8df2d2780e31.jpg','airflow/Hosting-1677064102669879764/original/f1b581aa-f93a-45e9-bb1e-72108e161741.jpg','airflow/Hosting-1677064102669879764/original/9e22c54f-8677-4f24-9c03-3179dd2f360e.jpg']},
+{id:'1023413516771196663',n:'Casa Araçá, acesso de barco',z:'Lagoa',a:'Costa da Lagoa',p:2717,r:5.0,v:38,sh:1,fit:47,
+beach:'Na beira da Lagoa',car:'Fica no Canto dos Araçás (barco até a casa)',carOk:0,ac:'y',kit:'y',kitT:'Cozinha equipada',view:'Vista da baía; barco incluso no check-in',
+fitT:'Muito romântico, mas não combina com bate-voltas de carro.',warn:'Cada passeio de carro começa com barco ou trilha.',
+img:['miso/Hosting-1023413516771196663/original/9f3d56e1-ee47-4c84-952d-4131107e921a.jpeg','miso/Hosting-1023413516771196663/original/585f6b95-b11a-4825-bf25-ccaf1445d680.jpeg','miso/Hosting-1023413516771196663/original/c4fe7340-1764-4110-8320-d9905aad76ac.jpeg','miso/Hosting-1023413516771196663/original/6039c2de-06bf-4fcc-9a27-a26b212599e1.jpeg']},
+{id:'1238590606527702464',n:'Casa Mirante na Lagoa',z:'Lagoa',a:'Costa da Lagoa',p:1500,o:1888,r:4.97,v:65,sh:1,fit:48,
+beach:'Praias do leste a 5–10 km',car:'Fica no ponto de barco (Canto dos Araçás)',carOk:0,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vista panorâmica da Lagoa',
+fitT:'Não combina com bate-voltas de carro.',warn:'Acesso por barco; check-in das 15h às 20h.',
+img:['hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTIzODU5MDYwNjUyNzcwMjQ2NA%3D%3D/original/db3a6116-c2ba-42a2-aa9f-0032ebcb0974.jpeg','hosting/Hosting-1238590606527702464/original/d63394e0-1b22-4fc5-99c5-55ffe322c2c1.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTIzODU5MDYwNjUyNzcwMjQ2NA%3D%3D/original/3ae38a84-3403-42a2-a8cd-479a50f5526d.jpeg','hosting/Hosting-1238590606527702464/original/d8469a9d-7fe2-414c-9654-0efe16b50bee.jpeg']},
+{id:'1713395188578193788',n:'Cabana Flor do Sul, vista mar',z:'Sul',a:'Praia da Solidão (extremo sul)',p:1716,r:5.0,v:3,sh:0,fit:49,
+beach:'~5 min a pé',car:'Não chega carro: 5 min a pé da rua',carOk:0,ac:'y',kit:'n',kitT:'Só básica (sem fogão)',view:'Vista mar, varanda privativa',
+fitT:'Longe de tudo no roteiro (Bombinhas ~2h30).',warn:'Só 3 avaliações. Cancelamento grátis até 16/01.',
+img:['hosting/Hosting-1713395188578193788/original/cabc32bf-7319-451f-aada-579932add9ab.png','hosting/Hosting-1713395188578193788/original/74efa929-a4cb-4c45-bc81-47cf72a77aa7.png','hosting/Hosting-1713395188578193788/original/9d60df57-784e-4f29-8a7f-6fd2f48a4f67.png','hosting/Hosting-1713395188578193788/original/de714a69-2cd3-452d-a9b1-ebcbee17e27c.png']},
+{id:'1602397234822979361',n:'Chalé perto da cachoeira',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos (zona rural)',p:1564,o:1763,r:5.0,v:17,sh:0,fit:50,
+beach:'~6 km (Canto dos Ganchos)',car:'Grátis no local',carOk:1,ac:'y',kit:'q',kitT:'Compacta',view:'Cachoeira a 100 m; vista montanha',
+fitT:'Serve só se voltarem à base em Governador Celso Ramos.',warn:'Não é Floripa; praia só de carro. Check-in às 15h, check-out às 12h.',
+img:['prohost-api/Hosting-1602397234822979361/original/2dd2ff60-f26c-4af3-9b5e-04a3b01c148b.jpeg','prohost-api/Hosting-1602397234822979361/original/fcce80c0-1145-47cd-bbdf-8f8ff981024e.jpeg','prohost-api/Hosting-1602397234822979361/original/f3a25dda-dcce-40ca-a354-9880ae80b3c9.jpeg','prohost-api/Hosting-1602397234822979361/original/c2d5b807-727d-46f0-a72a-b8f7349ede1f.jpeg']},
+{id:'1803048837286596044',n:'Studio pôr do sol, centro histórico',z:'Norte',a:'Santo Antônio de Lisboa',p:2521,o:3372,r:4.73,v:1,rNote:'nota do anfitrião; anúncio novo',sh:0,fit:4,pick:1,tag:'Mais em conta no norte',
+beach:'Praia a ~400 m',car:'1 vaga coberta, grátis',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vista mar; piscina no rooftop',
+fitT:'Mesma região de Sambaqui (ostras, golfinhos, saída para Bombinhas), mais barato.',warn:'Anúncio novo, só 1 avaliação. Check-out às 10h; chuveiro a gás.',
+img:['hosting/Hosting-1803048837286596044/original/039c1111-495e-4608-8779-262ea43547ec.jpeg','hosting/Hosting-1803048837286596044/original/a81788f4-da85-43d2-8b4d-fa65545d61d8.jpeg','hosting/Hosting-1803048837286596044/original/41dfa22a-4f27-4d65-af71-c48fabf4ecfe.jpeg','hosting/Hosting-1803048837286596044/original/e6a69732-fe12-4d79-8eed-0ad07222c616.jpeg']},
+{id:'795781854411611391',n:'Cabana 2 na Grandipousada',z:'Norte',a:'Sambaqui',p:2880,r:5.0,v:13,sh:0,fit:5,pick:1,tag:'Frente para o mar',
+beach:'De frente para o mar (Praia da Geralda)',car:'Estacionamento público na frente',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vista mar; piscina natural de borda infinita',
+fitT:'Região de Sambaqui: perto de Santo Antônio, das escunas e da saída para Bombinhas.',warn:'Vaga é na rua, em frente. Recepção até as 20h no verão.',
+img:['hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6Nzk1NzgxODU0NDExNjExMzkx/original/deb5801b-267e-47e9-8249-73517ce3b35b.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6Nzk1NzgxODU0NDExNjExMzkx/original/3f432c69-172f-44c8-8b8f-661eb21073f3.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6Nzk1NzgxODU0NDExNjExMzkx/original/1bf3998a-f534-465c-8626-a5d023ed7c39.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6Nzk1NzgxODU0NDExNjExMzkx/original/b3e46541-3374-4fdc-95d6-b80afd867e1c.jpeg']},
+{id:'54275301',n:'Estúdio eco a 4 min da praia',z:'Leste',a:'Barra da Lagoa',p:2604,r:4.97,v:116,sh:1,fit:10,
+beach:'~3 a 5 min a pé',car:'Vaga privativa grátis',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Varanda privativa; som do mar',
+fitT:'Lado leste da ilha, a pé da praia da Barra; Bombinhas fica a ~2h.',warn:'Ar-condicionado não informado: confirmar com a anfitriã.',
+img:['miso/Hosting-54275301/original/4c65777d-956c-4865-b2f2-792dc1c1ee5b.jpeg','miso/Hosting-54275301/original/3eb3fc0e-7219-4c8a-89a0-f2dbb9c99ee1.jpeg','miso/Hosting-54275301/original/a0552ab7-3354-4ca9-a5e8-49b5497280df.jpeg','miso/Hosting-54275301/original/ad2750ee-91b3-46f1-a8b8-1c594a0efe2a.jpeg']},
+{id:'1568984835618736083',n:'Apto no centrinho da Lagoa, rooftop',z:'Lagoa',a:'Lagoa da Conceição',p:2148,o:2417,r:4.7,v:43,sh:1,fit:11,
+beach:'Lagoa a ~150 m; praias de carro',car:'1 vaga coberta',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Piscina no rooftop',
+fitT:'No centrinho da Lagoa: restaurantes a pé e meio da ilha.',warn:'Obras acontecendo no prédio. Check-out às 11h.',
+img:['hosting/Hosting-1568984835618736083/original/1405f5d5-4798-44a3-a427-fc4ca99358db.jpeg','hosting/Hosting-1568984835618736083/original/a60128c0-f5ac-4839-8662-65edc39e5c3c.jpeg','hosting/Hosting-1568984835618736083/original/7b83372c-99c2-42d7-8ca1-3ae828abe534.jpeg','hosting/Hosting-1568984835618736083/original/30a215d7-8e0a-411e-bdcd-ccad4bd4de8e.jpeg']},
+{id:'1469617882268827120',n:'Casa do Sagui, 350 m da praia',z:'Norte',a:'Ponta das Canas',p:2218,r:4.74,v:23,sh:1,fit:13,
+beach:'350 m (<10 min a pé)',car:'Grátis no local',carOk:1,ac:'y',kit:'y',kitT:'Cozinha equipada',view:'Deck com vista mar; mirante',
+fitT:'Norte da ilha, praias calmas; Bombinhas a ~1h30.',warn:'Trilha de ~2 min do carro; cervejaria no pátio com música até 23h no fim de semana.',
+img:['hosting/Hosting-1469617882268827120/original/475bb8ec-0dfd-4c45-8921-c940790bf474.jpeg','hosting/Hosting-1469617882268827120/original/0ac1269b-db46-4d30-93e2-7aea85d80d89.jpeg','hosting/Hosting-1469617882268827120/original/4bb60b56-49f0-43b7-9148-985f2a27ef40.jpeg','hosting/Hosting-1469617882268827120/original/4e01471c-9a58-40b8-b6dc-4aa0da812d7e.jpeg']},
+{id:'978247100691357385',n:'Studio com sacada vista mar (CA49)',z:'Centro',a:'Agronômica',p:1789,o:2312,r:4.8,v:75,sh:0,fit:19,
+beach:'Beira-Mar Norte a ~500 m (não é praia de banho)',car:'1 vaga grátis',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Sacada vista mar; Wi-Fi 150 MB',
+fitT:'Central para pontes e BR-101; todo dia tem deslocamento até a praia.',warn:'Limpeza só no check-out; documento de cada hóspede.',
+img:['prohost-api/Hosting-978247100691357385/original/fbaa2012-dcbc-4945-a9c1-08e8eabac49e.jpeg','prohost-api/Hosting-978247100691357385/original/d99c2f50-47db-4c91-8206-dfb20fb48325.jpeg','prohost-api/Hosting-978247100691357385/original/63e5dc06-4a7d-4a78-93b1-ab1e460b6a3a.jpeg','prohost-api/Hosting-978247100691357385/original/cf6d537e-3577-4cdf-8d14-223ad4490412.jpeg']},
+{id:'1802238695526119319',n:'Studio vista mar, rooftop com piscina',z:'Centro',a:'Agronômica',p:2903,r:4.89,v:1,rNote:'nota do anfitrião; anúncio novo',sh:1,fit:24,
+beach:'Beira-Mar Norte a ~250 m (não é praia de banho)',car:'Grátis no local',carOk:1,ac:'y',kit:'y',kitT:'Cozinha equipada',view:'Rooftop com piscina e hidromassagem; cabe 4',
+fitT:'Central para pontes e BR-101; caro para quem não fica na praia.',warn:'Anúncio novo, só 1 avaliação.',
+img:['hosting/Hosting-1802238695526119319/original/e32c319d-cf9e-4805-9109-7f991639edd4.jpeg','hosting/Hosting-1802238695526119319/original/db03e940-ae0c-4b2b-bebf-c42fd7e82abf.png','hosting/Hosting-1802238695526119319/original/07309c35-624e-4b18-b47a-af8bc806c45f.png','hosting/Hosting-1802238695526119319/original/f650b379-3664-4db2-b2a2-bb358da0402e.png']},
+{id:'1363044354789619021',n:'Studio Brisa, beira-mar',z:'Sul',a:'Ribeirão da Ilha',p:3055,r:5.0,v:70,sh:1,fit:27,
+beach:'Saída direta do quintal para a praia',car:'Grátis, na frente da casa',carOk:1,ac:'y',kit:'y',kitT:'Cozinha (1 boca)',view:'Vista mar e montanha',
+fitT:'Lindo e muito bem avaliado, mas no sul: longe do norte e de Bombinhas (~2h30).',warn:'Acesso por escada; quintal compartilhado com a anfitriã.',
+img:['hosting/Hosting-1363044354789619021/original/9e5b3050-02c3-4778-8593-cf6b9f84effa.jpeg','hosting/Hosting-1363044354789619021/original/e5073779-d271-4555-97a1-381bf9597b53.jpeg','hosting/Hosting-1363044354789619021/original/3762f230-104b-4553-9658-e96c62f63bdd.jpeg','hosting/Hosting-1363044354789619021/original/d64a94cc-c4ca-4efe-b304-9c2a15642568.jpeg']},
+{id:'51463637',n:'Morada Colibri, cabana com piscina natural',z:'Gov. Celso Ramos',a:'Calheiros, Gov. Celso Ramos',p:2375,o:2843,r:4.93,v:208,sh:0,fit:2,pick:1,tag:'Top do grupo',
+beach:'Praias de Gov. Celso Ramos de carro',car:'Ao ar livre',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Piscina natural (compartilhada) e jardim',
+fitT:'Calheiros é de onde sai a escuna dos golfinhos; Bombinhas ~50 min, Floripa norte ~1h. Volta ao plano da base em Gov. Celso Ramos.',warn:'Ar-condicionado não mencionado; sem TV; subida de morro e escadas.',
+img:['hosting/Hosting-51463637/original/a856cd3a-d5fd-4b85-b243-d739d4ec02ad.jpeg','hosting/Hosting-51463637/original/2ee3f3a6-8e80-4ad6-aff6-cd7b78375c70.jpeg','hosting/Hosting-51463637/original/137a3c13-1b49-43c3-a4f7-c7e875a39f77.jpeg','hosting/Hosting-51463637/original/bc16a683-8013-471d-bfd8-c4e1e90f9f96.jpeg']},
+{id:'1312583615767971087',n:'Mini House Ganchos do Meio',z:'Gov. Celso Ramos',a:'Ganchos do Meio, Gov. Celso Ramos',p:1807,r:4.98,v:50,sh:1,fit:3,pick:1,tag:'Melhor custo-benefício',
+beach:'Poucos minutos de Calheiros, Ganchos e Palmas',car:'Garagem grátis',carOk:1,ac:'y',kit:'y',kitT:'Cozinha (fogão 4 bocas)',view:'Casa inteira para 2',
+fitT:'Base em Gov. Celso Ramos: golfinhos, Bombinhas (~50 min) e Floripa norte (~1h).',warn:'Localização exata só após reservar.',
+img:['hosting/Hosting-1312583615767971087/original/a39ae756-e9ea-4e5e-af2f-cf617b9f428b.jpeg','hosting/Hosting-1312583615767971087/original/002e5435-0899-474f-a6d1-4f0b70441816.jpeg','hosting/Hosting-1312583615767971087/original/4acc475a-f996-457b-a27c-ba102701e0bf.jpeg','hosting/Hosting-1312583615767971087/original/5e83969a-0674-4f22-bdf9-70bd51a155aa.jpeg']},
+{id:'1315230983572943850',n:'Villa do Sol, Bangalô 02',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:3440,r:4.93,v:27,sh:1,fit:15,
+beach:'Praias "a poucos metros"',car:'Grátis no local',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Vista panorâmica do mar; hidromassagem',
+fitT:'Base em Gov. Celso Ramos, mas é a mais cara de todas.',warn:'Ar-condicionado não mencionado; café da manhã opcional e pago.',
+img:['hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTMxNTIzMDk4MzU3Mjk0Mzg1MA==/original/52edaf37-eb5a-4ab9-abff-438d7e3347d3.jpeg','hosting/Hosting-1315230983572943850/original/99efb9aa-2567-4c40-aa98-bff33b314f9c.jpeg','hosting/Hosting-1315230983572943850/original/41677674-947b-42e7-9b4a-71a0140c0b30.jpeg','hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTMxNTIzMDk4MzU3Mjk0Mzg1MA==/original/9b416d7a-a8a5-4b66-8e76-5fa7a1ed64ec.jpeg']},
+{id:'1556859156004707698',n:'Poesia Del Mar, chalé em Ingleses',z:'Norte',a:'Praia dos Ingleses',p:2560,r:5.0,v:2,rNote:'menos de 3 avaliações',sh:0,fit:20,
+beach:'~5 min a pé (Praia dos Ingleses)',car:'Grátis no local',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Deck com banheira de hidromassagem',
+fitT:'Norte da ilha; Bombinhas ~1h30.',warn:'Só 2 avaliações; ar-condicionado não consta; churrasqueira compartilhada.',
+img:['prohost-api/Hosting-1556859156004707698/original/be5dfe69-b41b-4c44-b592-a8d54bbcc3e1.jpeg','prohost-api/Hosting-1556859156004707698/original/bad68d1f-a5fc-41ea-938b-ac61b2eb0f87.jpeg','prohost-api/Hosting-1556859156004707698/original/1caaea42-e746-415c-8938-bdec0006517c.jpeg','prohost-api/Hosting-1556859156004707698/original/1e91302b-a6a5-4e22-81b9-5e3110bdb69d.jpeg']},
+{id:'1743147366039301770',n:'Suíte com hidro e vista mar',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:1351,nights:3,dates:'20 a 23/01',r:5.0,v:26,sh:0,fit:45,
+beach:'~5 min a pé da orla',car:'Na rua (estacionamento da orla)',carOk:0,ac:'y',kit:'n',kitT:'Sem cozinha (frigobar)',view:'Hidromassagem com vista mar',
+fitT:'Indisponível de 21 a 25/01. Só serve se mudarem as datas.',warn:'Preço de 3 noites (20 a 23/01). Subida íngreme de ~150 m e escadas; quarto compacto.',
+img:['hosting/Hosting-1743147366039301770/original/be9fae8e-aa97-442c-b1b1-146e51889f71.jpeg','hosting/Hosting-1743147366039301770/original/bd0cf1cc-11cf-41c9-91c6-c1891cadbc70.jpeg','hosting/Hosting-1743147366039301770/original/9e06e6ce-d24e-4e07-9d2e-cf6901d8c75e.jpeg','hosting/Hosting-1743147366039301770/original/d322c0d4-33cc-4001-97d5-c7ce5321ea55.jpeg']},
+{id:'1117531492110347057',n:'Chalé com hidro e vista mar (FU01I)',z:'Gov. Celso Ramos',a:'Fazenda da Armação, Gov. Celso Ramos',p:2963,o:3292,r:4.93,v:96,sh:0,fit:6,
+beach:'Acesso à praia (beira-mar)',car:'Grátis no local',carOk:1,ac:'y',kit:'n',kitT:'Só copa (airfryer, micro-ondas)',view:'Vista mar; hidro privativa; piscina natural de cachoeira',
+fitT:'Base em Gov. Celso Ramos, perto da Armação (barco pirata e golfinhos).',warn:'Sem cozinha completa; sem toalhas de praia; piscina compartilhada.',
+img:['prohost-api/Hosting-1117531492110347057/original/54207fa8-64fe-4f52-bd95-4360e1040dbb.jpeg','prohost-api/Hosting-1117531492110347057/original/9321c1b4-89ad-43fa-b4cb-ac775e34b51e.jpeg','prohost-api/Hosting-1117531492110347057/original/43bc430b-1038-4c38-8e9e-730a0eb9e9ca.jpeg','prohost-api/Hosting-1117531492110347057/original/804afaeb-8cc9-4f88-808b-794344a4e125.jpeg']},
+{id:'741309887142973387',n:'Mirante do Sol, flat vista mar e spa',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos (baía norte)',p:3374,r:4.97,v:113,sh:1,fit:8,
+beach:'~400 m (Praia do Simão)',car:'Pátio cercado, com câmeras',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Vista baía e mar; spa aquecido com hidro',
+fitT:'Base em Gov. Celso Ramos; muito bem avaliado, mas está entre os mais caros.',warn:'Ar-condicionado não listado; subida de 150 m; spa com agendamento.',
+img:['hosting/Hosting-741309887142973387/original/89e2834c-6344-4045-a0ef-110150fdd0f2.jpeg','hosting/Hosting-741309887142973387/original/7f9c7559-f89a-42c9-a930-e82878057ea0.jpeg','hosting/Hosting-741309887142973387/original/0cf89a54-d339-4aef-a43f-003f7153b280.jpeg','hosting/Hosting-741309887142973387/original/c97a7501-2fdf-4d2a-802b-6e8b7ac0f2e8.jpeg']},
+{id:'1810179857924304232',n:'Cabana com café da manhã',z:'Gov. Celso Ramos',a:'Fazenda da Armação, Gov. Celso Ramos',p:2852,r:4.99,v:1,rNote:'nota da anfitriã; anúncio novo',sh:1,fit:12,
+beach:'Praias do município de carro',car:'1 vaga (só carro pequeno)',carOk:1,ac:'y',kit:'q',kitT:'Mini cozinha + café da manhã',view:'Café da manhã incluso',
+fitT:'Base em Gov. Celso Ramos com café da manhã: economiza uma refeição por dia.',warn:'Anúncio novo; vaga só para carro pequeno; check-in 15h, check-out 11h.',
+img:['hosting/Hosting-1810179857924304232/original/4017583d-1d49-4f5b-9ffb-ad250c7f61ba.jpeg','hosting/Hosting-1810179857924304232/original/93374548-2c13-4c98-bacb-25338135c31a.jpeg','hosting/Hosting-1810179857924304232/original/88b4b564-2f0b-43be-95ce-3e28e00b62d4.jpeg','hosting/Hosting-1810179857924304232/original/cd82fd68-1919-458a-81af-9c49cd67a7e4.jpeg']},
+{id:'1280378359740859840',n:'Cabana rústica a 400 m da praia',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:1936,r:4.71,v:48,sh:1,fit:17,
+beach:'~400 m',car:'Grátis no local',carOk:1,ac:'n',kit:'y',kitT:'Cozinha',view:'Piscina',
+fitT:'Base barata em Gov. Celso Ramos.',warn:'Ar-condicionado não consta; notas mais baixas em exatidão e localização (4,7).',
+img:['hosting/Hosting-1280378359740859840/original/36653e46-d05d-4215-902c-a0c30c03383a.jpeg','hosting/Hosting-1280378359740859840/original/a9c04982-e1b9-4883-ae4f-844336fcbb16.jpeg','hosting/Hosting-1280378359740859840/original/b1fb301c-8180-405c-8e4a-8397cb39e527.jpeg','hosting/Hosting-1280378359740859840/original/a8b0c4c3-6feb-4409-8121-cf6434b941d0.jpeg']},
+{id:'1801487397259590441',n:'Recanto da Piedade II, 100 m da praia',z:'Gov. Celso Ramos',a:'Armação da Piedade, Gov. Celso Ramos',p:2000,r:0,v:0,rNote:'anúncio novo, sem avaliações',sh:0,fit:21,
+beach:'<100 m (Praia da Armação da Piedade)',car:'Grátis no local',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Casa inteira',
+fitT:'Ótima localização, mas sem nenhuma avaliação.',warn:'Sem avaliações; anfitriã nova (~1 mês); ar-condicionado não mencionado.',
+img:['hosting/Hosting-1801487397259590441/original/79bf806b-5a73-452f-b0fa-d7fe23219074.jpeg','hosting/Hosting-1801487397259590441/original/a7feffa6-9dc1-4780-b619-fde7485705dd.jpeg','hosting/Hosting-1801487397259590441/original/71ff0de8-2cf2-4326-83c9-9662b7a1211a.jpeg','hosting/Hosting-1801487397259590441/original/da59855a-5486-4485-b66c-b32c2fdbb55f.png']},
+{id:'1730080977154475221',n:'Chalé Jordão',z:'Gov. Celso Ramos',a:'Jordão (zona rural), Gov. Celso Ramos',p:2054,r:5.0,v:3,sh:0,fit:26,
+beach:'Palmas e Armação "próximas" (de carro)',car:'Grátis no local',carOk:1,ac:'q',kit:'y',kitT:'Cozinha completa',view:'Cachoeira e trilhas a ~100 m',
+fitT:'Zona rural: precisa de carro até a praia.',warn:'Só 3 avaliações; ar-condicionado não informado.',
+img:['hosting/Hosting-1730080977154475221/original/14ec5ac8-15cd-4eb0-9c06-4fff531eeef7.jpeg','hosting/Hosting-1730080977154475221/original/b808d584-e402-44f7-a0f3-d60869248980.jpeg','hosting/Hosting-1730080977154475221/original/c5924426-ed44-4c90-a28a-fcce3344968a.jpeg','hosting/Hosting-1730080977154475221/original/c4f1f208-650a-4af3-ac07-f7ed070b99e2.jpeg']},
+{id:'1352991259466320794',n:'Mar Doce Lar, casa 01',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:1680,r:4.5,v:4,sh:0,fit:28,
+beach:'"Pertinho da praia" (na beira da água)',car:'Grátis no local',carOk:1,ac:'n',kit:'y',kitT:'Cozinha com forno',view:'Casa inteira para 2',
+fitT:'Barata, na beira da água em Gov. Celso Ramos.',warn:'Só 4 avaliações; nota de localização 4,0 e de exatidão 4,2; ar-condicionado não consta.',
+img:['hosting/Hosting-1352991259466320794/original/bb1b0513-25da-4712-a2f0-58d0a17bed2e.jpeg','hosting/Hosting-1352991259466320794/original/67c0318f-30d1-4f41-ab13-86169b40049d.jpeg','hosting/Hosting-1352991259466320794/original/9062c6d7-05a1-4e0d-af5d-674b1bce52ad.jpeg','hosting/Hosting-1352991259466320794/original/a15a80e2-087c-4c70-8eb9-827eaa929378.jpeg']},
+{id:'1592221694318663660',n:'Acampamento oásis',z:'Gov. Celso Ramos',a:'Calheiros / Canto dos Ganchos, Gov. Celso Ramos',p:1917,r:0,v:0,rNote:'anúncio sem avaliações',sh:0,fit:43,
+beach:'Praia de Calheiros a ~0,5 km',car:'Grátis no local',carOk:1,ac:'n',kit:'y',kitT:'Cozinha',view:'Cabana para até 6',
+fitT:'Perto de Calheiros, mas sem histórico.',warn:'Sem avaliações (anfitrião tem 4,45 em outros imóveis); ar-condicionado não consta.',
+img:['hosting/Hosting-1592221694318663660/original/ef1af161-e44c-4d6f-ab5a-5d0392a909bb.jpeg','hosting/Hosting-1592221694318663660/original/15688a01-453c-4849-84a8-98b6f7f061b6.jpeg','hosting/Hosting-1592221694318663660/original/5e36375b-072b-4aa8-9a40-a979f1f1ba79.jpeg','hosting/Hosting-1592221694318663660/original/ca26cce5-e53f-4013-b96f-357111453de2.jpeg']},
+{id:'787815106586643742',n:'Casa Refúgio Quatro Ilhas',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:2742,o:3069,r:4.73,v:26,sh:0,fit:22,
+beach:'"Próximo às praias" (sem distância)',car:'Grátis no local',carOk:1,ac:'q',kit:'y',kitT:'Cozinha + cozinha externa',view:'Vista baía e mar; 2 quartos',
+fitT:'Casa ampla em Gov. Celso Ramos, mais do que um casal precisa.',warn:'Ar-condicionado não informado; nota de localização 4,6.',
+img:['miso/Hosting-787815106586643742/original/f16f1f68-2d5a-4bd3-8de4-75317d1a8062.jpeg','miso/Hosting-787815106586643742/original/2a648578-ef8a-4363-9f22-da948c88948f.jpeg','miso/Hosting-787815106586643742/original/bf4d266a-589a-4fa8-9edf-09b4cdb924a5.jpeg','miso/Hosting-787815106586643742/original/3bfe1eb0-8ad7-4d64-a88c-417d936e157e.jpeg']},
+{id:'1660735433144985654',n:'Nosso pequeno refúgio',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:2640,r:4.92,v:12,sh:1,fit:42,
+beach:'~7 km (segundo a descrição)',car:'Contraditório: lista diz que tem, descrição diz que não',carOk:0,ac:'n',kit:'y',kitT:'Cozinha',view:'Piscina e churrasqueira',
+fitT:'Longe da praia para o preço.',warn:'Praia a ~7 km; informações de estacionamento conflitantes; nos fundos da casa dos anfitriões.',
+img:['hosting/Hosting-1660735433144985654/original/f0a26671-31fa-4e82-8c81-2798e7873903.jpeg','hosting/Hosting-1660735433144985654/original/1d2bdc63-10f3-4722-ac46-4462a607d448.jpeg','hosting/Hosting-1660735433144985654/original/a4fc39e6-2560-4e99-ae11-88c496aaba7b.jpeg','hosting/Hosting-1660735433144985654/original/1bb5c135-ddb5-4f78-a1a4-997180fded84.jpeg']},
+{id:'1393606438407665128',n:'Pousada Recanto do Canário, Suíte Atobá',z:'Gov. Celso Ramos',a:'Gov. Celso Ramos',p:1955,o:2114,r:5.0,v:1,rNote:'1 avaliação; anfitrião tem 4,0',sh:0,fit:44,
+beach:'Não informada',car:'Grátis no local',carOk:1,ac:'q',kit:'n',kitT:'Cozinha não listada',view:'Vista mar e montanhas; piscina',
+fitT:'Pouco histórico e sem cozinha listada.',warn:'Só 1 avaliação; anfitrião com média 4,0; ar-condicionado não mencionado.',
+img:['hosting/Hosting-1393606438407665128/original/bfd8311a-23d5-473c-9b1a-dbb147d999a4.jpeg','hosting/Hosting-1393606438407665128/original/4375ca03-ee1e-481c-b9b1-3bdf35cf5d7d.jpeg','hosting/Hosting-1393606438407665128/original/3aa15d54-a865-46e9-a07d-958a80e572c0.jpeg','hosting/Hosting-1393606438407665128/original/e5261b7a-4fd6-4686-b2af-0ed2a6ceff46.jpeg']},
+{id:'1471275724168068457',n:'Apto frente mar com varanda, Penha',z:'Fora de Floripa',a:'Armação do Itapocorói, Penha',p:1762,o:1979,r:4.89,v:74,sh:1,fit:14,
+beach:'A poucos passos (Praia do Manguinho)',car:'Coberto, pago e rotativo',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vista mar, varanda; piscina no rooftop',
+fitT:'Base no litoral norte: BC ~35 min, Bombinhas ~50 min, Beto Carrero ~10 min; Floripa ~1h40 e golfinhos ~1h20.',warn:'Obras no prédio e no entorno; estacionamento pago e sujeito a vaga.',
+img:['hosting/Hosting-1471275724168068457/original/14cc06c7-5113-4925-a41f-b715f643a999.jpeg','hosting/Hosting-1471275724168068457/original/6cbab073-aa1c-4b8b-b6fc-bbd86ee04207.jpeg','hosting/Hosting-1471275724168068457/original/66bfce7b-7d08-4951-a6e0-a4fc175a4a59.jpeg','hosting/Hosting-1471275724168068457/original/9ac1c744-dbb6-49b2-8b74-e5d257c0e164.jpeg']},
+{id:'1420356972340327203',n:'Cabana Santo Anjo, alto da montanha',z:'Fora de Floripa',a:'Massaranduba (serra, interior de SC)',p:2860,r:5.0,v:56,sh:1,fit:34,
+beach:'Não é praia (BC ~1h20, Bombinhas ~1h50)',car:'Grátis na rua',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Vista do vale; piscina de borda infinita; hidro privativa',
+fitT:'Como base é longe de tudo (Floripa ~2h40). Funciona como 1 noite de refúgio no caminho, entre Curitiba e o litoral.',warn:'A ~3 km do bairro mais próximo, por estrada de terra/natureza; ar-condicionado não mencionado.',
+img:['hosting/Hosting-1420356972340327203/original/e07a9c54-3068-4e74-b80a-0a189c6f3467.jpeg','hosting/Hosting-1420356972340327203/original/af4dc740-7064-4433-906b-526683d9ac7b.jpeg','hosting/Hosting-1420356972340327203/original/27ee1f8e-a8df-43b2-a94d-9abc6a9744c0.jpeg','hosting/Hosting-1420356972340327203/original/49ad09a2-7dd7-4a3d-8c2e-097302463788.jpeg']},
+{id:'1289023718032550494',n:'Duplex com hidro e vista mar, Imbituba',z:'Fora de Floripa',a:'Imbituba (sul de SC)',p:1867,r:4.96,v:27,sh:1,fit:29,
+beach:'~500 m; Praia da Vila ~10 min a pé',car:'Grátis no local',carOk:1,ac:'n',kit:'y',kitT:'Cozinha completa',view:'Vista mar; hidro no mezanino',
+fitT:'Base no sul: Praia do Rosa ~15 min, Garopaba ~25 min; Floripa ~1h15; golfinhos e Bombinhas ficam longe.',warn:'Sem ar-condicionado e sem previsão; obra vizinha com barulho em dias úteis.',
+img:['hosting/Hosting-1289023718032550494/original/048584b5-23bd-44e6-a3c9-d666557515f8.jpeg','hosting/Hosting-1289023718032550494/original/26eb77a0-faad-40db-bdfa-0f13138f093a.jpeg','hosting/Hosting-1289023718032550494/original/1ed0fdbb-a158-475a-87e6-9e4fe62ea017.jpeg','hosting/Hosting-1289023718032550494/original/fd3108a5-17a3-471e-82a0-cfb06e1ec786.jpeg']},
+{id:'935631541217387044',n:'Cabana Fluir, refúgio com ribeirão',z:'Fora de Floripa',a:'Ilhota (zona rural)',p:2732,r:5.0,v:106,sh:1,fit:31,
+beach:'Não é praia (BC/Navegantes ~40 min)',car:'Não informado',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Banheira com vista para o riacho',
+fitT:'Interior, mas perto da BR-101: BC ~40 min, Bombinhas ~1h, Floripa ~1h30.',warn:'~18 km do centro de Ilhota, com trecho de estrada de chão; mosquitos perto do ribeirão.',
+img:['hosting/Hosting-935631541217387044/original/ee99b88c-37a6-4b96-be87-e374ead02551.jpeg','84cc9e2f-adfb-4f4a-bdba-de09416155e0.jpg','hosting/Hosting-935631541217387044/original/12dd0e35-a161-4252-8e47-056e5084db99.jpeg','61a15214-dfbb-4f9b-8dc2-e8d425c73568.jpg']},
+{id:'31949713',n:'Chalé da lagoa com hidro e piscina',z:'Fora de Floripa',a:'Imaruí (sul de SC)',p:2290,r:4.94,v:307,sh:1,fit:37,
+beach:'Lagoa a ~100 m; Imbituba ~23 km',car:'Grátis na propriedade',carOk:1,ac:'q',kit:'y',kitT:'Cozinha completa',view:'Vista lagoa e montanhas; piscina privativa',
+fitT:'Refúgio no sul, longe do roteiro original (Floripa ~1h30).',warn:'Últimos 4 km de estrada de chão; ar-condicionado não mencionado.',
+img:['hosting/Hosting-31949713/original/35ac7d04-4386-4f8c-9372-96b20bc4f48b.jpeg','hosting/Hosting-31949713/original/c27dd41f-fc44-4095-b747-52086ecd837f.jpeg','hosting/Hosting-31949713/original/0073e8b2-f55e-446a-9de2-1f55feb14473.jpeg','hosting/Hosting-31949713/original/d421169b-5637-4018-ad35-e03b9d43edc5.jpeg']},
+{id:'1401465412991231785',n:'Cabana com jacuzzi na serra (VST036)',z:'Fora de Floripa',a:'Anitápolis (serra)',p:1421,o:1634,r:4.81,v:43,sh:1,fit:38,
+beach:'Não é praia (Floripa ~100 km)',car:'2 vagas grátis',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vista da serra; jacuzzi',
+fitT:'Serra a ~1h45 de Floripa: troca a praia por montanha.',warn:'Obras no chalé vizinho em horário comercial.',
+img:['hosting/Hosting-1401465412991231785/original/1456fae3-2b8d-4135-b81c-6931896b0849.jpeg','hosting/Hosting-1401465412991231785/original/25ecd2eb-07a7-4e56-ad01-c6811e2f8741.jpeg','hosting/Hosting-1401465412991231785/original/88a7a286-2832-48ca-b471-043178e051c1.jpeg','hosting/Hosting-1401465412991231785/original/0eec2ce3-47e4-4b5b-b847-328d2bf06212.jpeg']},
+{id:'1363797969236909662',n:'Chalés espelhados',z:'Fora de Floripa',a:'Alfredo Wagner (serra)',p:2877,o:3559,r:4.98,v:42,sh:1,fit:39,
+beach:'Não é praia (Floripa ~1h45)',car:'Grátis no local',carOk:1,ac:'q',kit:'y',kitT:'Cozinha',view:'Piscina aquecida no deck; hidro; vista montanhas',
+fitT:'Experiência de serra, longe das praias do roteiro.',warn:'Ar-condicionado não mencionado; localização só após reservar.',
+img:['hosting/Hosting-1363797969236909662/original/1cc06077-21f9-4e5d-9958-09e47116af6c.jpeg','hosting/Hosting-1363797969236909662/original/804a405e-2d1f-4d0b-9e06-97dbf63e481e.jpeg','hosting/Hosting-1363797969236909662/original/bf44d992-cf80-4750-8674-65f9d91e1414.jpeg','hosting/Hosting-1363797969236909662/original/e217945f-56ce-4f13-9d9b-86f64ece2beb.jpeg']},
+{id:'765437710762042798',n:'Cabana da Cachoeira (Soldados Sebold)',z:'Fora de Floripa',a:'Alfredo Wagner (serra)',p:3050,r:4.98,v:301,sh:1,fit:40,
+beach:'Não é praia (Floripa ~130 km)',car:'Não informado',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Vale, cânion e cachoeira; hidro privativa',
+fitT:'A mais bem avaliada da serra, mas longe de tudo do roteiro.',warn:'Últimos ~12 km de estrada rural com buracos; 4x4 recomendado (carro alugado econômico pode sofrer).',
+img:['d18896af-71e4-4040-be0b-d0b368f03e96.jpg','hosting/Hosting-765437710762042798/original/14cdc2ba-7a57-4ab3-92c6-109b1560464b.jpeg','9a3e562c-e5b8-4580-a04d-2d427188a352.jpg','hosting/Hosting-765437710762042798/original/6542500d-b42e-4110-81c3-f2817d654b34.jpeg']},
+{id:'1196488572993501177',n:'Chalés Sebold',z:'Fora de Floripa',a:'Alfredo Wagner (zona rural)',p:3842,r:4.99,v:100,sh:1,fit:41,
+beach:'Não é praia (Floripa ~1h45)',car:'Grátis no local',carOk:1,ac:'y',kit:'y',kitT:'Cozinha completa',view:'Piscina aquecida; vista montanhas',
+fitT:'Serra; a mais cara de todas as opções.',warn:'Café da manhã não incluso; a mais cara da lista.',
+img:['hosting/Hosting-1196488572993501177/original/0e0f2269-6417-48c7-a2a7-1409d8ad72f9.jpeg','hosting/Hosting-1196488572993501177/original/2f8b8ece-6b76-4b4f-b01c-099dbb74237d.jpeg','hosting/Hosting-1196488572993501177/original/325aeb41-5b28-40bf-8e27-8e1ddab6ba4e.jpeg','hosting/Hosting-1196488572993501177/original/9ec24558-cfe4-4e60-87d6-9b5980d1a1df.jpeg']}
+];
+const OP={"1575296101413209253": ["top", "Melhor equilíbrio da lista: ~R$ 577/noite com desconto forte, vaga privativa, ar-condicionado e Praia Mole a 700 m. O porém é ficar no leste da ilha: golfinhos e Bombinhas viram dias de ~2h de estrada, então o roteiro teria que pender para Lagoa, Joaquina e norte da ilha. Check-out cedo (10h). É minha escolha se a base for Floripa."], "51463637": ["top", "O histórico mais confiável de todas as 50: 4,93 em 208 avaliações. Fica em Calheiros, de onde sai a escuna dos golfinhos, a ~50 min de Bombinhas e ~1h de Floripa norte: encaixa perfeito no roteiro original. Ponto a confirmar: o ar-condicionado não é mencionado, e em janeiro isso faz diferença. Piscina compartilhada e subida de morro. Se tiver ar, é minha primeira escolha."], "1312583615767971087": ["top", "Melhor custo-benefício geral: ~R$ 452/noite com ar, garagem, cozinha completa, Superhost e 4,98 em 50 avaliações, em Gov. Celso Ramos (base ideal para o roteiro). Não tem vista nem piscina: é uma casinha prática, não um lugar de \"uau\". Recomendo para quem quer gastar menos sem abrir mão de conforto."], "1803048837286596044": ["boa", "Localização excelente: Santo Antônio de Lisboa (ostras e pôr do sol), perto de Sambaqui e da saída para Bombinhas. Tem ar, vaga coberta e piscina no rooftop por ~R$ 630/noite. O risco é ser anúncio novo, com 1 avaliação; ser de anfitrião profissional reduz um pouco esse risco. Check-out às 10h."], "795781854411611391": ["top", "De frente para o mar em Sambaqui, com piscina natural de borda infinita, ar e cozinha completa, nota 5,0 em 13. ~R$ 720/noite. A vaga é na rua, em frente, e a recepção funciona só até 20h. É a opção mais \"especial\" com boa localização para o roteiro."], "1117531492110347057": ["boa", "Vista mar, hidro privativa, ar e 4,93 em 96, bem na Armação (barco pirata e golfinhos). O problema é não ter cozinha: 4 noites comendo fora pesam no orçamento, além dos ~R$ 741/noite. Boa se a ideia for algo romântico e vocês não se importarem em comer fora."], "1229877547150332179": ["boa", "Vista mar, piscina de borda infinita, ar e 4,94 em 94: ótima, mas é a mais cara da região (~R$ 813/noite) e a cozinha é básica. Hoje o Studio pôr do sol e a Cabana 2 entregam algo parecido por menos."], "741309887142973387": ["boa", "4,97 em 113, spa aquecido e vista da baía. Contra: ~R$ 843/noite e ar não listado. Só vale se o orçamento folgar e o ar for confirmado."], "53795887": ["boa", "4,97 em 110, garagem, ar e uma vista linda da Lagoa por ~R$ 666/noite, no meio da ilha. Contra: mini-cozinha, bairro exato só após reservar e longe de golfinhos e Bombinhas. Muito segura se a base for Floripa."], "54275301": ["boa", "4,97 em 116, a 3–5 min a pé da praia da Barra da Lagoa, vaga privativa, ~R$ 651/noite. O ar-condicionado não é informado: confirmar antes. Boa alternativa ao Studio Lacus."], "1568984835618736083": ["caso", "Centrinho da Lagoa com restaurantes a pé, piscina, ar e vaga coberta por ~R$ 537/noite. Contra: obras no prédio e nota 4,7 (exatidão 4,6). Só se vocês quiserem a vida noturna da Lagoa a pé."], "1810179857924304232": ["caso", "Ar e café da manhã incluso, o que economiza uma refeição por dia. A anfitriã tem 4,99 em 141 avaliações, mas este anúncio é novo, e a vaga é só para carro pequeno (o econômico alugado cabe). ~R$ 713/noite."], "1469617882268827120": ["caso", "Norte da ilha, praias calmas, ar, vaga e praia a 350 m por ~R$ 555/noite. Contra: trilha de 2 min com mala e cervejaria com música até 23h nos fins de semana (vocês estarão lá no sábado e no domingo)."], "1471275724168068457": ["caso", "Frente mar, ar, piscina e 4,89 em 74 por ~R$ 441/noite: barato pelo que oferece. Mas a base em Penha muda o roteiro para o litoral norte (Balneário Camboriú, Bombinhas, Beto Carrero), e golfinhos e Floripa ficam longe. Obras e estacionamento pago."], "1315230983572943850": ["nao", "Vista panorâmica e hidro, 4,93 em 27, mas ~R$ 860/noite e sem ar mencionado. Na mesma cidade, a Morada Colibri e a Mini House entregam mais por menos."], "1010968658655151955": ["caso", "A 60 m da areia, vista mar, 4,95 em 43, ~R$ 721/noite. Mas a região não é informada e o ar não é mencionado. Perguntem ao anfitrião onde fica antes de considerar."], "1280378359740859840": ["nao", "Barata (~R$ 484/noite) e com piscina, mas sem ar e com notas mais baixas em exatidão e localização. A Mini House custa parecido e é melhor."], "1158612721545585625": ["caso", "654 avaliações com 4,81: previsível e barato (~R$ 408/noite), com ar e garagem. Mas fica no Centro: sem praia, com deslocamento todo dia e trânsito nas pontes em janeiro. Só se o foco for economizar."], "978247100691357385": ["caso", "Sacada com vista mar, ar, vaga e 4,8 em 75 por ~R$ 447/noite. Mesmo problema do Centro: não é praia, então todo dia tem deslocamento."], "1556859156004707698": ["nao", "Hidro vitoriana e praia de Ingleses a 5 min, mas só 2 avaliações e sem ar. ~R$ 640/noite é caro para tanto risco."], "1801487397259590441": ["caso", "A 100 m da praia por ~R$ 500/noite, mas sem nenhuma avaliação e com anfitriã nova. Só se as outras esgotarem."], "787815106586643742": ["nao", "Casa de 2 quartos com vista: mais espaço do que um casal usa, ~R$ 686/noite, ar não informado e nota de localização 4,6."], "1613200629946907482": ["caso", "Centro, vista mar, ar e cozinha completa por ~R$ 500/noite, mas só 4 avaliações e sem praia."], "1802238695526119319": ["nao", "Rooftop bonito, mas ~R$ 726/noite para quem não fica na praia, e só 1 avaliação."], "1788043179093513042": ["caso", "O mais barato com piscina (~R$ 388/noite) e perto da BR-101, mas fica fora da ilha, sem praia, com ar a confirmar e só 4 avaliações. Só para orçamento apertado."], "1730080977154475221": ["nao", "Zona rural, 3 avaliações e ar não informado; para ir à praia precisa de carro todo dia."], "1363044354789619021": ["caso", "Saída direta para a praia no Ribeirão da Ilha, 5,0 em 70 e ar. É lindo, mas fica no sul da ilha: Bombinhas a ~2h30 e golfinhos a ~1h45. Ótimo só se o roteiro fosse focado no sul."], "1352991259466320794": ["nao", "Barata, mas tem 4 avaliações com nota 4,0 em localização e 4,2 em exatidão, e sem ar."], "1289023718032550494": ["caso", "4,96, vista mar e hidro por ~R$ 467/noite. Sem ar (e sem previsão) e com obra vizinha. A base no sul muda o roteiro para Praia do Rosa e Garopaba."], "1547727636805334979": ["nao", "Sem ar visível, 3 cachorras soltas no terreno e praia a 1,5 km por trilha. Há opções melhores pelo mesmo preço."], "935631541217387044": ["caso", "5,0 em 106, ar, cozinha completa e banheira com vista para o riacho: experiência de refúgio rural. Como 1 noite no caminho é ótima; como base, fica a 40 min da praia."], "1585100444996022724": ["nao", "Barato (~R$ 345/noite), mas no sul da ilha, com praia só de carro e 5 avaliações."], "1521232573152592100": ["nao", "Pedreira com barulho em dias úteis e 4,75 em 12 avaliações por ~R$ 627/noite."], "1420356972340327203": ["caso", "5,0 em 56, piscina de borda infinita e hidro com vista do vale. Longe de tudo como base, mas perfeita como 1 noite de refúgio no caminho entre Curitiba e o litoral."], "1515424325494804358": ["nao", "Barato no anúncio, mas soma +R$ 200 de estacionamento e não é praia."], "860002193664266504": ["nao", "Charmosa e bem avaliada, mas sem ar em janeiro, Wi-Fi fraco e 90 m de escadaria com mala."], "31949713": ["caso", "4,94 em 307, piscina privativa e vista da lagoa. É um refúgio para quem quer sossego no sul, mas fica longe do roteiro e tem 4 km de estrada de chão."], "1401465412991231785": ["caso", "A mais barata da lista (~R$ 355/noite), com ar, jacuzzi e 4,81 em 43. Só serve num roteiro com noites na serra."], "1363797969236909662": ["caso", "Visual incrível, piscina aquecida e hidro, 4,98 em 42. Fica na serra, a 1h45 de Floripa, e o ar não é mencionado (na serra as noites costumam ser frescas)."], "765437710762042798": ["caso", "A mais bem avaliada da serra (4,98 em 301), com vista do cânion. O problema é sério: 12 km de estrada ruim e 4x4 recomendado. Com carro econômico alugado eu evitaria, principalmente se chover."], "1196488572993501177": ["nao", "Excelente (4,99 em 100, ar e piscina aquecida), mas ~R$ 960/noite, a mais cara de todas, e fora do roteiro."], "1660735433144985654": ["nao", "Praia a ~7 km e informações contraditórias sobre estacionamento."], "1592221694318663660": ["nao", "Sem avaliações e sem ar."], "1393606438407665128": ["nao", "Só 1 avaliação, anfitrião com média 4,0 e cozinha não listada."], "1743147366039301770": ["nao", "Indisponível nas datas da viagem (21 a 25/01)."], "1677064102669879764": ["nao", "Sem garagem para o carro alugado e sem praia."], "1023413516771196663": ["nao", "Muito romântica, mas o acesso por barco inviabiliza os bate-voltas de carro do roteiro."], "1238590606527702464": ["nao", "Mesmo problema da Casa Araçá: acesso por barco."], "1713395188578193788": ["nao", "O carro não chega até a cabana, não tem fogão, fica no extremo sul e tem só 3 avaliações."], "1602397234822979361": ["caso", "Zona rural de Gov. Celso Ramos, a 6 km da praia, com ar, 5,0 em 17 e ~R$ 391/noite. É barato, mas a Mini House é melhor por pouco mais."]};
+const OPL={top:'Recomendo',boa:'Boa opção',caso:'Só em casos específicos',nao:'Não recomendo'};
+const NIGHTS=4;
+const CL={"1575296101413209253": "fleste", "51463637": "gcr", "1312583615767971087": "gcr", "1803048837286596044": "fnorte", "795781854411611391": "fnorte", "1117531492110347057": "gcr", "1229877547150332179": "fnorte", "741309887142973387": "gcr", "53795887": "flagoa", "54275301": "fleste", "1568984835618736083": "flagoa", "1810179857924304232": "gcr", "1469617882268827120": "fnorte", "1471275724168068457": "penha", "1315230983572943850": "gcr", "1010968658655151955": "desc", "1280378359740859840": "gcr", "1158612721545585625": "fcentro", "978247100691357385": "fcentro", "1556859156004707698": "fnorte", "1801487397259590441": "gcr", "787815106586643742": "gcr", "1613200629946907482": "fcentro", "1802238695526119319": "fcentro", "1788043179093513042": "cont", "1730080977154475221": "gcr", "1363044354789619021": "fsul", "1352991259466320794": "gcr", "1289023718032550494": "sulsc", "1547727636805334979": "fsul", "935631541217387044": "ilhota", "1585100444996022724": "fsul", "1521232573152592100": "fsul", "1420356972340327203": "mass", "1515424325494804358": "fcentro", "860002193664266504": "flagoa", "31949713": "sulsc", "1401465412991231785": "serra", "1363797969236909662": "serra", "765437710762042798": "serra", "1196488572993501177": "serra", "1660735433144985654": "gcr", "1592221694318663660": "gcr", "1393606438407665128": "gcr", "1743147366039301770": "gcr", "1677064102669879764": "fcentro", "1023413516771196663": "flagoa", "1238590606527702464": "flagoa", "1713395188578193788": "fsul", "1602397234822979361": "gcr"};
+const BE={"1575296101413209253": "pe", "51463637": "carro", "1312583615767971087": "carro", "1803048837286596044": "pe", "795781854411611391": "pe", "1117531492110347057": "pe", "1229877547150332179": "pe", "741309887142973387": "pe", "53795887": "pe", "54275301": "pe", "1568984835618736083": "carro", "1810179857924304232": "carro", "1469617882268827120": "pe", "1471275724168068457": "pe", "1315230983572943850": "pe", "1010968658655151955": "pe", "1280378359740859840": "pe", "1158612721545585625": "nao", "978247100691357385": "nao", "1556859156004707698": "pe", "1801487397259590441": "pe", "787815106586643742": "carro", "1613200629946907482": "nao", "1802238695526119319": "nao", "1788043179093513042": "nao", "1730080977154475221": "carro", "1363044354789619021": "pe", "1352991259466320794": "pe", "1289023718032550494": "pe", "1547727636805334979": "carro", "935631541217387044": "nao", "1585100444996022724": "carro", "1521232573152592100": "carro", "1420356972340327203": "nao", "1515424325494804358": "nao", "860002193664266504": "carro", "31949713": "carro", "1401465412991231785": "nao", "1363797969236909662": "nao", "765437710762042798": "nao", "1196488572993501177": "nao", "1660735433144985654": "carro", "1592221694318663660": "pe", "1393606438407665128": "carro", "1743147366039301770": "pe", "1677064102669879764": "nao", "1023413516771196663": "pe", "1238590606527702464": "pe", "1713395188578193788": "pe", "1602397234822979361": "carro"};
+const PEN={"1743147366039301770": -10, "1023413516771196663": -4, "1238590606527702464": -4, "1713395188578193788": -1, "1602397234822979361": -2, "1730080977154475221": -2, "1568984835618736083": -0.5, "1471275724168068457": -0.5, "1289023718032550494": -0.5, "1401465412991231785": -0.5, "1469617882268827120": -0.5, "1521232573152592100": -1, "1547727636805334979": -0.5, "1660735433144985654": -2, "765437710762042798": -2};
+const CTX={
+ gcr:{n:'Gov. Celso Ramos (roteiro original)',t:[['golf','Golfinhos'],['bomb','Bombinhas'],['fnorte','Floripa norte']],L:{gcr:10,fnorte:7,cont:6,fcentro:5,fleste:4,flagoa:4,penha:4,ilhota:3,fsul:2,mass:1,sulsc:1,serra:0,desc:5}},
+ floripa:{n:'Floripa (ilha)',t:[['lagoa','Lagoa'],['campeche','Campeche'],['stoant','Santo Antônio']],L:{fleste:10,flagoa:10,fnorte:8,fsul:8,fcentro:6,cont:4,gcr:4,sulsc:3,penha:2,ilhota:2,serra:2,mass:1,desc:6}},
+ norte:{n:'Litoral norte (Penha, BC, Bombinhas)',t:[['bc','Balneário Camboriú'],['bomb','Bombinhas'],['beto','Beto Carrero']],L:{penha:10,ilhota:7,gcr:7,mass:4,fnorte:4,cont:4,fcentro:3,fleste:2,flagoa:2,fsul:1,sulsc:0,serra:0,desc:3}},
+ sul:{n:'Sul (Praia do Rosa, Garopaba)',t:[['rosa','Praia do Rosa'],['garopaba','Garopaba'],['guarda','Guarda do Embaú']],L:{sulsc:10,fsul:7,serra:4,cont:4,fcentro:4,flagoa:4,fleste:4,fnorte:3,gcr:2,ilhota:1,penha:0,mass:0,desc:3}},
+ serra:{n:'Serra + praia',t:[['aw','Serra (Alfredo Wagner)'],['centro','Floripa'],['guarda','Guarda do Embaú']],L:{serra:10,sulsc:4,fsul:4,cont:4,fcentro:4,flagoa:3,fleste:3,fnorte:3,gcr:3,mass:2,ilhota:2,penha:1,desc:3}}
+};
+const TT={
+ gcr:{golf:'10 min',bomb:'50 min',fnorte:'1h',lagoa:'1h20',campeche:'1h30',stoant:'1h',bc:'1h15',beto:'1h20',rosa:'2h',garopaba:'1h50',guarda:'1h30',aw:'2h15',centro:'50 min'},
+ fnorte:{golf:'1h10',bomb:'1h15',fnorte:'10 min',lagoa:'35 min',campeche:'50 min',stoant:'10 min',bc:'1h30',beto:'1h40',rosa:'1h45',garopaba:'1h35',guarda:'1h15',aw:'2h',centro:'30 min'},
+ fleste:{golf:'1h20',bomb:'2h',fnorte:'40 min',lagoa:'10 min',campeche:'30 min',stoant:'40 min',bc:'2h',beto:'2h10',rosa:'1h40',garopaba:'1h30',guarda:'1h10',aw:'2h',centro:'35 min'},
+ flagoa:{golf:'1h15',bomb:'1h50',fnorte:'35 min',lagoa:'a pé',campeche:'25 min',stoant:'35 min',bc:'1h55',beto:'2h',rosa:'1h35',garopaba:'1h25',guarda:'1h05',aw:'1h55',centro:'25 min'},
+ fcentro:{golf:'50 min',bomb:'1h20',fnorte:'30 min',lagoa:'25 min',campeche:'30 min',stoant:'25 min',bc:'1h20',beto:'1h30',rosa:'1h20',garopaba:'1h10',guarda:'50 min',aw:'1h40',centro:'—'},
+ fsul:{golf:'1h30',bomb:'2h',fnorte:'50 min',lagoa:'30 min',campeche:'10 min',stoant:'50 min',bc:'2h',beto:'2h10',rosa:'1h20',garopaba:'1h10',guarda:'50 min',aw:'1h50',centro:'35 min'},
+ cont:{golf:'40 min',bomb:'1h',fnorte:'40 min',lagoa:'40 min',campeche:'40 min',stoant:'40 min',bc:'1h10',beto:'1h20',rosa:'1h15',garopaba:'1h05',guarda:'45 min',aw:'1h30',centro:'15 min'},
+ penha:{golf:'1h20',bomb:'50 min',fnorte:'1h50',lagoa:'2h',campeche:'2h10',stoant:'1h50',bc:'35 min',beto:'10 min',rosa:'2h50',garopaba:'2h40',guarda:'2h20',aw:'3h',centro:'1h40'},
+ ilhota:{golf:'1h10',bomb:'1h',fnorte:'1h40',lagoa:'1h50',campeche:'2h',stoant:'1h40',bc:'40 min',beto:'45 min',rosa:'2h40',garopaba:'2h30',guarda:'2h10',aw:'2h50',centro:'1h30'},
+ mass:{golf:'2h',bomb:'1h50',fnorte:'2h40',lagoa:'2h50',campeche:'3h',stoant:'2h40',bc:'1h20',beto:'1h',rosa:'3h40',garopaba:'3h30',guarda:'3h10',aw:'3h50',centro:'2h40'},
+ sulsc:{golf:'1h45',bomb:'2h15',fnorte:'1h30',lagoa:'1h30',campeche:'1h20',stoant:'1h30',bc:'2h15',beto:'2h30',rosa:'15–40 min',garopaba:'25–45 min',guarda:'40 min–1h',aw:'2h',centro:'1h15'},
+ serra:{golf:'2h15',bomb:'2h45',fnorte:'2h',lagoa:'2h',campeche:'2h',stoant:'2h',bc:'2h45',beto:'3h',rosa:'2h15',garopaba:'2h',guarda:'1h50',aw:'0–40 min',centro:'1h45'}
+};
+const qual=d=>{const v=d.v||0;const base=Math.min(5,Math.max(0,(d.r-4.5)*10));
+ let rt=v===0?-2:v>=20?base:v>=10?base*0.6:v>=5?base*0.3:base*0.15;rt+=v>=100?1:v>=50?0.5:0;
+ const ac={y:2,q:0,n:-3}[d.ac];const car=d.carOk?1:-1.5;const kit={y:0.7,q:0.3,n:-0.5}[d.kit];
+ const ppn=(d.p+(d.extra||0))/(d.nights||NIGHTS);const pr=Math.max(-1.5,Math.min(1.5,(650-ppn)/150));return rt+ac+car+kit+pr+(PEN[d.id]||0)};
+const beachF=d=>{const b={pe:1.5,carro:-0.5,nao:-1.5}[BE[d.id]]||0;return ctx==='serra'?b/2:b};
+const TIER={top:0,boa:1,caso:2,nao:3};
+const GCR_OVR={'1575296101413209253':'boa'};
+let ctx='gcr';try{ctx=localStorage.getItem('ctx-airbnb')||'gcr'}catch(e){}
+let R={};
+const score=()=>{const C=CTX[ctx];const L=D.map(d=>{const l=C.L[CL[d.id]]??3,q=qual(d);return {id:d.id,l,q,s:l*1.6+q+beachF(d)}}).sort((a,b)=>b.s-a.s);
+ R={};L.forEach((x,i)=>{let v;const rank=i+1;if((PEN[x.id]||0)<=-4)v='nao';else if(rank<=4)v='top';else if(rank<=10&&x.l>=5)v='boa';else if(x.l<=2)v=x.q>=6?'caso':'nao';else v=x.q>=3?'caso':'nao';
+  if(ctx==='gcr'&&OP[x.id])v=GCR_OVR[x.id]||OP[x.id][0];R[x.id]={rank,v,s:x.s,q:x.q}});
+ const order=[...L].sort((a,b)=>TIER[R[a.id].v]-TIER[R[b.id].v]||b.s-a.s);order.forEach((x,i)=>R[x.id].rank=i+1)};
+const ppnOf=d=>(d.p+(d.extra||0))/(d.nights||NIGHTS);
+const opText=d=>{
+ if(ctx==='gcr'&&OP[d.id])return OP[d.id][1];
+ const v=R[d.id].v,b=BE[d.id];
+ const s1={top:'Uma das melhores bases para este roteiro.',boa:'Boa base para este roteiro.',caso:'Neste roteiro, funciona só em casos específicos.',nao:'Não é uma boa escolha para este roteiro.'}[v];
+ const loc=CL[d.id]==='desc'?'A região não é informada, então não dá para saber os tempos de carro.':`Daqui: ${ctxLine(d)}.`;
+ const pos=[],neg=[];const ppn=ppnOf(d);
+ if(d.v>=20)pos.push(`nota ${d.r.toFixed(2).replace('.',',')} em ${d.v} avaliações`);
+ if(d.ac==='y')pos.push('ar-condicionado');if(d.carOk)pos.push('vaga para o carro');if(d.kit==='y')pos.push('cozinha');
+ if(b==='pe')pos.push('praia ou água a pé');if(ppn<=480)pos.push(`preço baixo (~${brl(ppn)}/noite)`);
+ if(d.ac==='n')neg.push('sem ar-condicionado (pesa em janeiro)');if(d.ac==='q')neg.push('ar-condicionado a confirmar');
+ if(d.v<5)neg.push(d.v===0?'nenhuma avaliação':'poucas avaliações');if(d.kit==='n')neg.push('sem cozinha');if(!d.carOk)neg.push('vaga difícil ou inexistente');
+ if(b==='nao'&&ctx!=='serra')neg.push('sem praia por perto');if(ppn>=780)neg.push(`caro (~${brl(ppn)}/noite)`);
+ if((PEN[d.id]||0)<=-1)neg.push(d.warn.replace(/\.$/,'').toLowerCase());
+ return `${s1} ${loc}${pos.length?` Pontos fortes: ${pos.join(', ')}.`:''}${neg.length?` Pontos fracos: ${neg.join('; ')}.`:''}`};
+const ctxLine=d=>{const c=CL[d.id];if(c==='desc')return 'Região não informada: perguntar ao anfitrião';const t=TT[c];return CTX[ctx].t.map(([k,n])=>`${n} ${/^\d/.test(t[k])?'~':''}${t[k]}`).join(' · ')};
+
+const brl=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=id=>`https://www.airbnb.com.br/rooms/${id}?adults=2&check_in=2027-01-21&check_out=2027-01-25`;
+const img=(p,i)=>`${P}${p}?im_w=720`;
+const full=p=>`${P}${p}`;
+const acT={y:'Ar-cond.',n:'Sem ar-cond.',q:'Ar-cond. a confirmar'};
+let picked=[];try{picked=JSON.parse(localStorage.getItem('cmp-airbnb')||'[]')}catch(e){}
+const zones=[...new Set(D.map(d=>d.z))];
+document.getElementById('zone').innerHTML+=zones.map(z=>`<option>${esc(z)}</option>`).join('');
+const card=d=>{
+ const total=d.p+(d.extra||0);const nn=d.nights||NIGHTS;
+ return `<article class="card${R[d.id].v==='top'?' pick':''}" id="c${d.id}">
+ <div class="pwrap"><div class="photos" tabindex="0" aria-label="Fotos de ${esc(d.n)}">${d.img.map((p,i)=>`<a href="${full(p)}" target="_blank" rel="noopener" data-lb="${d.id}" data-i="${i}" aria-label="Abrir foto ${i+1} de ${esc(d.n)}"><img loading="lazy" referrerpolicy="no-referrer" src="${img(p)}" alt="Foto ${i+1} de ${esc(d.n)}" onerror="this.parentElement.outerHTML='<div class=miss>Foto não carregou. Use os links abaixo.</div>'"></a>`).join('')}</div>
+ <button class="nav l" data-dir="-1" aria-label="Foto anterior">‹</button><button class="nav r" data-dir="1" aria-label="Próxima foto">›</button>
+ ${d.tag?`<span class="tag">${esc(d.tag)}</span>`:''}<span class="rank">#${R[d.id].rank} neste roteiro</span><span class="opb v-${R[d.id].v}">${OPL[R[d.id].v]}</span></div>
+ <div class="body">
+  <div class="top"><div><h3>${esc(d.n)}</h3><div class="area">${esc(d.a)}${d.a.startsWith(d.z)?'':' · '+esc(d.z)}</div></div>
+  <div class="price"><b>${brl(d.p)}</b><span>${brl(total/nn)}/noite${d.extra?' c/ estac.':''}</span>${d.nights?`<br><span>${d.nights} noites (${esc(d.dates)})</span>`:''}${d.o?`<br><s>${brl(d.o)}</s>`:''}</div></div>
+  <div class="stars">${d.v===0?'Sem avaliações · ':`★ ${d.r.toFixed(2).replace('.',',')} · `}${d.v===0?'':`${d.v} ${d.v===1?'avaliação':'avaliações'}`}${d.rNote?` (${esc(d.rNote)})`:''}${d.sh?' · Superhost':''}</div>
+  <div class="chips"><span class="chip ${d.carOk?'y':'n'}">${esc(d.car)}</span><span class="chip ${d.ac}">${acT[d.ac]}</span><span class="chip ${d.kit}">${esc(d.kitT)}</span></div>
+  <div class="links">Fotos: ${d.img.map((p,i)=>`<a href="${full(p)}" target="_blank" rel="noopener">abrir ${i+1}</a>`).join(' · ')}</div>
+  <dl><dt>Praia</dt><dd>${esc(d.beach)}</dd><dt>Destaque</dt><dd>${esc(d.view)}</dd></dl>
+  <div class="ctx"><b>Tempos neste roteiro (${esc(CTX[ctx].n)})</b>${esc(ctxLine(d))}</div>
+  <div class="fit">${esc(d.fitT)}</div>
+  <div class="op v-${R[d.id].v}"><b>Minha análise para este roteiro: ${OPL[R[d.id].v]}</b>${esc(opText(d))}</div>
+  <div class="warn">${esc(d.warn)}</div>
+  <div class="actions"><button class="btn cmpb${picked.includes(d.id)?' on':''}" data-id="${d.id}">${picked.includes(d.id)?'Comparando':'Comparar'}</button><a class="btn" href="${url(d.id)}" target="_blank" rel="noopener">Ver no Airbnb</a></div>
+ </div></article>`};
+const render=()=>{
+ const s=document.getElementById('sort').value,z=document.getElementById('zone').value,c=document.getElementById('car').value,o=document.getElementById('op').value;
+ score();let L=D.filter(d=>(!z||d.z===z)&&(!c||d.carOk)&&(!o||R[d.id].v===o));
+ const k={fit:(a,b)=>R[a.id].rank-R[b.id].rank,price:(a,b)=>(a.p+(a.extra||0))/(a.nights||NIGHTS)-(b.p+(b.extra||0))/(b.nights||NIGHTS),rating:(a,b)=>(b.v?b.r:0)-(a.v?a.r:0)||b.v-a.v,reviews:(a,b)=>b.v-a.v}[s];
+ L.sort(k);
+ document.getElementById('grid').innerHTML=L.map(card).join('')||'<p class="empty">Nenhuma opção com esses filtros.</p>';
+ document.getElementById('count').textContent=`${L.length} de ${D.length} opções`;
+ renderCmp();
+};
+const row=(label,f)=>`<tr><th scope="row">${label}</th>${picked.map(id=>{const d=D.find(x=>x.id===id);return `<td>${f(d)}</td>`}).join('')}</tr>`;
+const renderCmp=()=>{
+ const w=document.getElementById('cmpwrap'),n=document.getElementById('cmpnote');
+ if(!picked.length){w.innerHTML='';n.textContent='Escolha até 4 opções com o botão Comparar.';return}
+ n.textContent=`${picked.length} de 4 escolhidas. Toque em "Comparando" num card para tirar.`;
+ w.innerHTML=`<div class="tw"><table><thead><tr><th></th>${picked.map(id=>`<th>${esc(D.find(x=>x.id===id).n)}</th>`).join('')}</tr></thead><tbody>
+ ${row('Fotos',d=>`<a href="${full(d.img[0])}" target="_blank" rel="noopener" data-lb="${d.id}" data-i="0"><img referrerpolicy="no-referrer" src="${img(d.img[0])}" alt="Foto de ${esc(d.n)}"></a><div class="links" style="margin-top:6px">${d.img.map((p,i)=>`<a href="${full(p)}" target="_blank" rel="noopener" data-lb="${d.id}" data-i="${i}">foto ${i+1}</a>`).join(' · ')}</div>`)}
+ ${row('Região',d=>esc(d.a))}
+ ${row('Total',d=>`<b>${brl(d.p)}</b>${d.extra?` + ${brl(d.extra)} estac.`:''}<br><span class="note">${d.nights?`${d.nights} noites (${esc(d.dates)})`:'4 noites (21 a 25/01)'}</span>`)}
+ ${row('Por noite',d=>brl((d.p+(d.extra||0))/(d.nights||NIGHTS)))}
+ ${row('Nota',d=>d.v===0?'Sem avaliações':`★ ${d.r.toFixed(2).replace('.',',')} (${d.v})`)}
+ ${row('Praia',d=>esc(d.beach))}
+ ${row('Carro',d=>esc(d.car))}
+ ${row('Ar-cond.',d=>acT[d.ac])}
+ ${row('Cozinha',d=>esc(d.kitT))}
+ ${row('Destaque',d=>esc(d.view))}
+ ${row('Para o roteiro',d=>esc(d.fitT))}
+ ${row('Atenção',d=>esc(d.warn))}
+ ${row('Neste roteiro',d=>`<b>${OPL[R[d.id].v]} (#${R[d.id].rank})</b><br>${esc(ctxLine(d))}`)}
+ ${row('Minha análise',d=>esc(opText(d)))}
+ ${row('',d=>`<a class="btn" href="${url(d.id)}" target="_blank" rel="noopener">Ver no Airbnb</a>`)}
+ </tbody></table></div>`;
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.cmpb');
+ if(b){const id=b.dataset.id;if(picked.includes(id))picked=picked.filter(x=>x!==id);else{if(picked.length>=4){document.getElementById('cmpnote').textContent='Máximo de 4: tire uma antes de escolher outra.';document.getElementById('cmp').scrollIntoView({behavior:'smooth'});return}picked.push(id)}
+  try{localStorage.setItem('cmp-airbnb',JSON.stringify(picked))}catch(err){}render();return}
+ const lk=e.target.closest('[data-lb]');
+ if(lk&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openLb(lk.dataset.lb,Number(lk.dataset.i));return}
+ const nv=e.target.closest('.nav');
+ if(nv){const ph=nv.parentElement.querySelector('.photos');ph.scrollBy({left:ph.clientWidth*Number(nv.dataset.dir),behavior:'smooth'})}
+});
+let cur=null,ci=0;
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbimg');
+const showLb=()=>{const p=cur.img[ci];lbi.src=`${P}${p}?im_w=1440`;lbi.alt=`Foto ${ci+1} de ${cur.n}`;document.getElementById('lbcap').textContent=`${cur.n} · foto ${ci+1} de ${cur.img.length}`;document.getElementById('lbo').href=full(p)};
+const openLb=(id,i)=>{cur=D.find(x=>x.id===id);ci=i;showLb();lb.classList.add('open');document.getElementById('lbx').focus()};
+const step=n=>{ci=(ci+n+cur.img.length)%cur.img.length;showLb()};
+document.getElementById('lbp').addEventListener('click',()=>step(-1));
+document.getElementById('lbn').addEventListener('click',()=>step(1));
+document.getElementById('lbx').addEventListener('click',()=>lb.classList.remove('open'));
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')lb.classList.remove('open');if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+['sort','zone','car','op'].forEach(i=>document.getElementById(i).addEventListener('change',render));
+const cs=document.getElementById('ctx');cs.value=ctx;cs.addEventListener('change',()=>{ctx=cs.value;try{localStorage.setItem('ctx-airbnb',ctx)}catch(e){}render()});
+render();
+}
+</script>
+</body>
+</html>
